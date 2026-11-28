@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · SafeSight</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  :root { --bg: #f5f6f8; --surface: #fff; --surface-2: #f1f3f6; --line: #e1e4e9; --ink: #161a1f; --ink-2: #434a54; --muted: #6b737e; --accent: #1f5fbf; --radius: 12px; }
+  body { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .left { background: #eef1f5; border-inline-end: 1px solid var(--line); padding: 40px 56px; display: flex; flex-direction: column; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .brand i { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--ink); color: #fff; }
+  .pitch { font-size: 30px; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; max-width: 520px; margin: 30px 0 0; }
+  .feat { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; color: var(--ink-2); }
+  .feat li { display: flex; gap: 10px; align-items: center; }
+  .feat .ico { color: var(--good); }
+  .preview { max-width: 520px; margin-top: auto; }
+  .preview .alert { box-shadow: var(--shadow-md); animation: floatIn .6s .2s ease both; }
+  @keyframes floatIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .right { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 24px; position: relative; }
+  .top-lang { position: absolute; top: 20px; inset-inline-end: 24px; }
+  form { width: min(380px, 100%); display: flex; flex-direction: column; gap: 16px; }
+  form h1 { font-size: 24px; font-weight: 650; }
+  form .sub { color: var(--muted); margin: -8px 0 6px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+  .field .input { min-height: 42px; font-size: 15px; }
+  .pw { position: relative; display: flex; }
+  .pw .input { width: 100%; padding-inline-end: 44px; }
+  .pw button { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); }
+  .row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+  .row label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+  .row input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .submit { justify-content: center; min-height: 44px; font-size: 15px; border-radius: 8px; }
+  .err { display: none; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--crit) 9%, #fff); border: 1px solid color-mix(in srgb, var(--crit) 35%, var(--line)); color: #8a1f1f; font-size: 14px; }
+  .err.on { display: block; }
+  form.shake { animation: shake .35s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .demo { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; color: var(--ink-2); display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface); }
+  .demo code { font-family: var(--mono); background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
+  .foot { position: absolute; bottom: 18px; color: var(--muted); font-size: 12.5px; }
+  .foot a { color: var(--muted); }
+  .btn.loading .ico { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } .left { display: none; } }
+</style>
+</head>
+<body>
+  <section class="left">
+    <div class="brand"><i id="mk"></i>SafeSight</div>
+    <h2 class="pitch" data-i18n="login_pitch"></h2>
+    <ul class="feat"><li data-icon="check"><span data-i18n="login_f1"></span></li><li data-icon="check"><span data-i18n="login_f2"></span></li><li data-icon="check"><span data-i18n="login_f3"></span></li></ul>
+    <div class="preview" id="preview"></div>
+  </section>
+
+  <section class="right">
+    <div class="top-lang" data-w="lang"></div>
+    <form id="login" novalidate autocomplete="on">
+      <h1 data-i18n="login_title"></h1>
+      <p class="sub" data-i18n="login_sub"></p>
+      <div class="err" id="err" role="alert"></div>
+      <label class="field"><span data-i18n="user"></span><input class="input" id="u" name="username" autocomplete="username" required></label>
+      <label class="field"><span data-i18n="pass"></span>
+        <span class="pw"><input class="input" id="p" name="password" type="password" autocomplete="current-password" required>
+        <button type="button" class="icon-btn" id="eye" aria-label="Show password"></button></span></label>
+      <div class="row"><label><input type="checkbox" id="rem"> <span data-i18n="remember"></span></label></div>
+      <button class="btn btn-primary submit" id="go" type="submit"><span data-i18n="signin"></span></button>
+      <div class="demo"><span><b data-i18n="demoAcc"></b><br><code>admin</code> / <code>safesight</code></span><button type="button" class="btn btn-sm" id="fill" title="Fill in the demo account"></button></div>
+    </form>
+    <p class="foot"><span data-i18n="footer"></span> · <a href="index.html">SafeSight home</a></p>
+  </section>
+
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/i18n-extra.js"></script>
+<script src="assets/js/i18n-app.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+/* ------------------------------------------------------------------
+   DEMO sign-in. In a real product the password would be checked on a
+   SERVER (hashed with bcrypt, sent over HTTPS). Here everything runs in
+   the browser, so the demo account is fixed. We still show good habits:
+   no password shown in the URL, a lockout after 5 wrong tries, and a
+   safe redirect (only to our own design pages).
+   ------------------------------------------------------------------ */
+const DEMO_USER = 'admin', DEMO_PASS = 'safesight';
+const MAX_TRIES = 5, LOCK_MS = 30000;
+const $ = (id) => document.getElementById(id);
+const ico = SS.ui.ico, t = (k) => SS.t(k);
+SS.ui.ICON.eye = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+$('mk').innerHTML = ico('shield');
+$('eye').innerHTML = ico('eye');
+$('fill').innerHTML = ico('wand') + 'admin';
+document.querySelectorAll('[data-icon]').forEach((el) => el.insertAdjacentHTML('afterbegin', ico(el.dataset.icon)));
+
+// Live preview of a translated alert (changes with the language)
+const sample = SS.D.makeEvent('brute_force', { ip: '192.168.1.10', count: 47 }, Date.now() - 4 * 60000);
+function drawPreview() { $('preview').innerHTML = SS.ui.alertCard(sample, { expanded: true, noActions: true, preview: true }); }
+SS.on(drawPreview); document.addEventListener('DOMContentLoaded', drawPreview);
+
+// Only allow redirecting to our own design pages (prevents "open redirect" attacks)
+const next = new URLSearchParams(location.search).get('next');
+const target = next && /^\d{1,2}-[a-z]+\.html$/.test(next)
+  ? (next === '11-atlas.html' ? 'designs/' : 'design-exploration/') + next
+  : 'designs/11-atlas.html';
+
+// Already signed in? Go straight in.
+if (localStorage.getItem('ss_session') || sessionStorage.getItem('ss_session')) location.replace(target);
+
+$('eye').onclick = () => { const p = $('p'); p.type = p.type === 'password' ? 'text' : 'password'; };
+$('fill').onclick = () => { $('u').value = DEMO_USER; $('p').value = DEMO_PASS; $('u').focus(); };
+
+function lockedFor() { const until = +sessionStorage.getItem('ss_lock_until') || 0; return Math.max(0, until - Date.now()); }
+function showErr(msg) { const e = $('err'); e.textContent = msg; e.classList.add('on'); const f = $('login'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+
+$('login').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const lock = lockedFor();
+  if (lock) { showErr(`Too many attempts. Try again in ${Math.ceil(lock / 1000)} s.`); return; }
+  const u = $('u').value.trim().toLowerCase(), p = $('p').value;
+  if (!u || !p) { showErr(t('login_err')); (u ? $('p') : $('u')).focus(); return; }
+  const btn = $('go'); btn.classList.add('loading'); btn.disabled = true;
+  btn.insertAdjacentHTML('afterbegin', ico('reset'));
+  setTimeout(() => { // small delay, like a real server round-trip
+    btn.classList.remove('loading'); btn.disabled = false; const i = btn.querySelector('.ico'); if (i) i.remove();
+    if (u === DEMO_USER && p === DEMO_PASS) {
+      sessionStorage.removeItem('ss_tries');
+      const session = JSON.stringify({ user: u, since: Date.now() });
+      ($('rem').checked ? localStorage : sessionStorage).setItem('ss_session', session);
+      SS.state.log = SS.state.log || [];
+      SS.state.log.unshift({ ts: Date.now(), user: u, key: 'act_login', vars: {} }); SS.save();
+      location.replace(target);
+    } else {
+      const tries = (+sessionStorage.getItem('ss_tries') || 0) + 1;
+      sessionStorage.setItem('ss_tries', tries);
+      if (tries >= MAX_TRIES) { sessionStorage.setItem('ss_lock_until', Date.now() + LOCK_MS); sessionStorage.setItem('ss_tries', 0); showErr('Too many attempts. Try again in 30 s.'); }
+      else showErr(t('login_err') + ` (${tries}/${MAX_TRIES})`);
+      $('p').value = ''; $('p').focus();
+    }
+  }, 600);
+});
+</script>
+</body>
+</html>

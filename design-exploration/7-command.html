@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSight · Cyber Command</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/pro.css">
+<style>
+  /* Design 7 — CYBER COMMAND: a security-operations-centre wall, but every message is in plain language */
+  :root {
+    --bg: #030807; --surface: #08110f; --surface-2: #0f1c19; --line: #173a31;
+    --ink: #dcfff4; --ink-2: #a9d9ca; --muted: #5f9384; --accent: #2ee6a6; --accent-ink: #01140d;
+    --radius: 4px; --radius-sm: 4px; --glow: 1; --map-dot: rgba(46,230,166,.22);
+    --font: Bahnschrift, "Segoe UI", sans-serif; --font-head: Bahnschrift, "Segoe UI", sans-serif;
+    --mono-ui: "Cascadia Code", Consolas, monospace;
+  }
+  body { background: radial-gradient(1200px 700px at 50% -20%, rgba(46,230,166,.10), transparent 60%), var(--bg); }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.16) 2px 3px); mix-blend-mode: multiply; }
+  .hdr { display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+    background: linear-gradient(180deg, rgba(46,230,166,.06), transparent); }
+  .brand { font-family: var(--mono-ui); font-size: 15px; letter-spacing: .12em; color: var(--accent); display: flex; align-items: center; gap: 10px; text-transform: uppercase; }
+  .brand .ico { width: 22px; height: 22px; filter: drop-shadow(0 0 6px var(--accent)); }
+  .brand span { color: var(--muted); }
+  .lvl-pill { font-family: var(--mono-ui); font-size: 12.5px; padding: 6px 12px; border: 1px solid var(--line); display: inline-flex; gap: 8px; align-items: center; text-transform: uppercase; letter-spacing: .08em; }
+  .lvl-pill .lvl-dot { width: 9px; height: 9px; border-radius: 50%; animation: pulse 1.2s infinite; }
+  body[data-level="safe"] .lvl-pill .lvl-dot { background: var(--good); } body[data-level="caution"] .lvl-pill .lvl-dot { background: var(--warn); }
+  body[data-level="atRisk"] .lvl-pill .lvl-dot { background: var(--serious); } body[data-level="danger"] .lvl-pill .lvl-dot { background: var(--crit); }
+  .hdr-r { margin-inline-start: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .clock { font-family: var(--mono-ui); font-size: 22px; color: var(--accent); text-shadow: 0 0 12px rgba(46,230,166,.5); font-variant-numeric: tabular-nums; }
+  .btn, .lang, .bell-btn { border-radius: 3px; background: transparent; border-color: var(--line); font-family: var(--mono-ui); font-size: 12.5px; }
+  .btn-primary, .btn-resolve { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn-attack { border-color: var(--crit); }
+
+  .wall { display: grid; grid-template-columns: 330px minmax(0, 1fr) 350px; gap: 14px; padding: 14px 18px; }
+  .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .pn { position: relative; background: linear-gradient(180deg, rgba(46,230,166,.04), rgba(46,230,166,.01)); border: 1px solid var(--line); padding: 16px 16px 14px; min-width: 0; }
+  .pn::before, .pn::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); pointer-events: none; }
+  .pn::before { top: -1px; inset-inline-start: -1px; border-inline-end: 0; border-bottom: 0; }
+  .pn::after { bottom: -1px; inset-inline-end: -1px; border-inline-start: 0; border-top: 0; }
+  .ttl { font-family: var(--mono-ui); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
+  .ttl::before { content: "▸"; }
+  .ttl .r { margin-inline-start: auto; color: var(--muted); letter-spacing: 0; text-transform: none; }
+  .status-head { font-size: 22px; } .status-sub { color: var(--ink-2); margin: 6px 0 14px; font-size: 14px; }
+  .ring-num { text-shadow: 0 0 18px currentColor; }
+  .spark-card { background: rgba(46,230,166,.035); border-color: var(--line); border-radius: 3px; }
+  .sc-num { font-family: var(--mono-ui); font-size: 30px; }
+  .sc-ico { background: rgba(46,230,166,.1); color: var(--accent); border-radius: 3px; }
+  .sparks-row { padding: 0 18px; margin-top: 14px; }
+  .alert { background: rgba(46,230,166,.03); border-color: var(--line); border-radius: 3px; }
+  .alert-title { font-size: 17px; }
+  .sev-badge { border-radius: 3px; background: color-mix(in srgb, var(--sev) 20%, transparent); }
+  .q h4 { color: var(--accent); font-family: var(--mono-ui); letter-spacing: .1em; }
+  .chip { border-radius: 3px; background: transparent; border-color: var(--line); font-family: var(--mono-ui); font-size: 12px; }
+  .chip.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .action-item { background: rgba(46,230,166,.04); border-radius: 3px; }
+  .action-step { background: var(--accent); color: var(--accent-ink); border-radius: 3px; }
+  .dev { background: rgba(46,230,166,.035); border-radius: 3px; grid-template-columns: 34px minmax(0,1fr) 40px; padding: 10px; }
+  .dev-ico { width: 34px; height: 34px; border-radius: 3px; }
+  .devs { grid-template-columns: 1fr; gap: 8px; }
+  .ticker-pn { padding: 10px 14px; }
+  .tk-lbl { color: var(--accent); font-family: var(--mono-ui); }
+  .tk-item { font-family: var(--mono-ui); font-size: 12.5px; }
+  .alerts-scroll { max-height: 640px; overflow: auto; }
+  .alerts-scroll::-webkit-scrollbar { width: 6px; } .alerts-scroll::-webkit-scrollbar-thumb { background: var(--line); }
+  .scan-core { background: var(--bg); }
+  .bottom { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; padding: 0 18px 90px; }
+  .tl-dot { box-shadow: 0 0 0 3px var(--surface); }
+  .an-input { background: #020605; border-radius: 3px; color: var(--accent); }
+  .grade b { border-radius: 4px; font-family: var(--mono-ui); }
+  .bell-menu { border-radius: 4px; }
+  @media (max-width: 1300px) { .wall { grid-template-columns: 1fr 1fr; } .wall > .center { grid-column: span 2; order: -1; } .bottom { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .wall { grid-template-columns: 1fr; } .wall > .center { grid-column: auto; } }
+</style>
+</head>
+<body data-design="command">
+<header class="hdr">
+  <div class="brand"><span data-icon="shield" style="color:var(--accent)"></span>SafeSight <span>// security operations</span></div>
+  <span class="lvl-pill"><span class="lvl-dot"></span><span data-i18n="threatLevel"></span>: <b data-w="levelword"></b></span>
+  <div class="hdr-r"><div data-w="live"></div><div data-w="simulate"></div><div data-w="reset"></div><div data-w="report"></div><div data-w="bell"></div><div data-w="lang"></div><span class="clock" data-w="clock"></span></div>
+</header>
+
+<div class="sparks-row" data-w="sparks"></div>
+
+<main class="wall">
+  <div class="col">
+    <section class="pn"><div class="ttl" data-i18n="riskScore"></div><div data-w="ring"></div><div style="margin-top:14px" data-w="threatbar"></div></section>
+    <section class="pn"><div class="ttl" data-i18n="ch_devices"></div><div data-w="devices"></div></section>
+    <section class="pn"><div class="ttl" data-i18n="ch_severity"></div><div data-w="donut"></div></section>
+  </div>
+
+  <div class="col center">
+    <section class="pn"><div class="ttl" data-i18n="ch_map"></div><div data-w="map" data-legend="side"></div></section>
+    <section class="pn ticker-pn" data-w="ticker"></section>
+    <section class="pn"><div data-w="status"></div><div data-w="filters" style="margin-bottom:12px"></div>
+      <div class="alerts-scroll"><div data-w="alerts" data-expand="first"></div></div></section>
+  </div>
+
+  <div class="col">
+    <section class="pn"><div class="ttl" data-i18n="scanBtn"></div><div data-w="scan"></div></section>
+    <section class="pn"><div class="ttl" data-i18n="topActions"></div><div data-w="actions"></div></section>
+    <section class="pn"><div class="ttl" data-i18n="ch_posture"></div><div data-w="posture"></div></section>
+    <section class="pn"><div class="ttl" data-i18n="timeline"></div><div data-w="timeline" data-limit="7"></div></section>
+  </div>
+</main>
+
+<section class="bottom">
+  <div class="pn"><div class="ttl" data-i18n="ch_network"></div><div data-w="network"></div></div>
+  <div class="col">
+    <div class="pn"><div class="ttl" data-i18n="ch_heatmap"></div><div data-w="heatmap"></div></div>
+    <div class="pn"><div class="ttl" data-i18n="an_title"></div><div data-w="analyzer"></div></div>
+  </div>
+</section>
+<div data-w="dnav" data-base="../"></div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/i18n-extra.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/pro.js"></script>
+<script>document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', SS.ui.ico(el.dataset.icon)));</script>
+</body>
+</html>

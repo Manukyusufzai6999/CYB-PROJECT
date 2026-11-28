@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSight · User study</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<style>
+  :root { --bg: #f6f6f4; --accent: #2a62c9; --tech: #8a9099; --human: #2a62c9; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 22px 90px; }
+  .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .top h1 { font-size: 22px; }
+  .tabs { display: flex; gap: 6px; margin-inline-start: auto; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px; margin-bottom: 18px; }
+  .card h2 { font-size: 20px; margin-bottom: 10px; }
+  .muted { color: var(--muted); }
+  label.field { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-weight: 600; font-size: 14px; }
+  input[type=text] { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; max-width: 320px; }
+  .progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 6px 0 18px; }
+  .progress span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+  .fmt { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+  .tech-box { background: #0d1117; color: #c9d1d9; font-family: var(--mono); font-size: 12.5px; border-radius: 10px; padding: 14px 16px; direction: ltr; text-align: left; }
+  .tech-box table { border-collapse: collapse; width: 100%; margin-bottom: 10px; }
+  .tech-box td { padding: 3px 8px 3px 0; vertical-align: top; } .tech-box td:first-child { color: #7d8590; width: 130px; }
+  .tech-box pre { margin: 0; white-space: pre-wrap; word-break: break-all; color: #9da7b3; border-top: 1px solid #232c38; padding-top: 10px; }
+  .qs { margin-top: 22px; display: grid; gap: 18px; }
+  .qs fieldset { border: 0; padding: 0; margin: 0; }
+  .qs legend { font-weight: 700; margin-bottom: 8px; }
+  .opts { display: grid; gap: 6px; }
+  .opts.row { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  .opt { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; background: #fff; }
+  .opt:hover { border-color: #c4c8ce; }
+  .opt:has(input:checked) { border-color: var(--accent); background: #eef3fc; }
+  .opt input { accent-color: var(--accent); }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 10px; }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--ink-2); margin: 4px 0 14px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-inline-end: 6px; }
+  .cmp { display: grid; gap: 16px; }
+  .cmp-row h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .cmp-bar { display: grid; grid-template-columns: 120px 1fr 64px; gap: 10px; align-items: center; font-size: 13px; margin: 3px 0; }
+  .cmp-bar .track { height: 14px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+  .cmp-bar .fill { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+  .cmp-bar b { text-align: end; font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 8px; }
+  .stats div { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }
+  .stats b { display: block; font-size: 24px; } .stats span { font-size: 12.5px; color: var(--muted); }
+  table.res { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.res th, table.res td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: start; font-variant-numeric: tabular-nums; }
+  table.res th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .verdict { padding: 12px 14px; border-radius: 10px; background: #eef3fc; margin-top: 12px; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body data-design="study">
+<div class="wrap" dir="ltr">
+  <header class="top">
+    <h1>SafeSight · User study</h1>
+    <div data-w="lang" title="Language used for the human-centred alerts"></div>
+    <div class="tabs">
+      <button class="btn" id="tabRun">Run a session</button>
+      <button class="btn" id="tabRes">Results</button>
+    </div>
+  </header>
+  <div id="screen"></div>
+</div>
+<div data-w="dnav" data-base=""></div>
+
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+/* =====================================================================
+   STUDY DESIGN (within-subjects, counterbalanced)
+   - Each participant sees 8 security alerts.
+   - 4 are shown in the TECHNICAL format, 4 in the HUMAN-CENTRED format.
+   - Group A sees even-numbered scenarios technically, Group B the odd ones,
+     so every scenario is tested in both formats across participants.
+   - Order is shuffled. For each alert we measure:
+       Q1 threat identified correctly?   Q2 severity correct?
+       Q3 correct action chosen?         time taken, confidence (1–5)
+   ===================================================================== */
+const KEY = 'ss_study_v1';
+const D = SS.D, esc = SS.ui.esc;
+const SCEN = [
+  { type: 'brute_force',         p: { ip: '192.168.1.10', count: 47, src: '185.220.101.4' } },
+  { type: 'login_new_location',  p: { ip: '192.168.1.31', place: 'Lagos, Nigeria', src: '103.44.12.9' } },
+  { type: 'port_scan',           p: { ip: '192.168.1.1', count: 1024, src: '45.33.32.156' } },
+  { type: 'malware_quarantined', p: { ip: '192.168.1.23', item: 'invoice_8841.docm', sig: 'Trojan:Win32/Emotet.RPX!MTB' } },
+  { type: 'ransomware',          p: { ip: '192.168.1.15', count: 540 } },
+  { type: 'vuln_browser',        p: { ip: '192.168.1.15', item: 'Google Chrome' } },
+  { type: 'malicious_domain',    p: { ip: '192.168.1.23', item: 'micros0ft-account.top' } },
+  { type: 'new_device',          p: { ip: '192.168.1.77' } }
+].map((s) => D.makeEvent(s.type, s.p, Date.now() - 20 * 60000));
+
+const THREAT = {
+  brute_force: 'Someone is trying to guess a password',
+  login_new_location: 'Someone may have logged in with a stolen password',
+  port_scan: 'Someone is scanning the network for weak spots',
+  smb_exposed: 'A file-sharing service is exposed to attackers',
+  malware_quarantined: 'A virus was found and blocked',
+  ransomware: 'Ransomware is locking files',
+  vuln_browser: 'Software has a security weakness and needs updating',
+  missing_updates: 'A computer is missing security updates',
+  malicious_domain: 'A device contacted a dangerous website',
+  new_device: 'An unknown device joined the network'
+};
+const ACTION = {
+  brute_force: 'Review the login activity and change the password if it is weak',
+  login_new_location: 'Change the password immediately and sign out other sessions',
+  port_scan: 'Keep the firewall on and watch for more alerts',
+  malware_quarantined: 'Nothing urgent — the file is blocked; run a full scan',
+  ransomware: 'Disconnect the computer from the network immediately',
+  vuln_browser: 'Update the software to the latest version',
+  malicious_domain: 'Change passwords typed in recently and run an antivirus scan',
+  new_device: 'Check whether you recognise the device'
+};
+const IGNORE = 'Ignore it — this is normal activity';
+const SEVS = ['low', 'medium', 'high', 'critical'];
+const SEV_LABEL = { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' };
+
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+const save = (r) => localStorage.setItem(KEY, JSON.stringify(r));
+const screen = document.getElementById('screen');
+let S = null; // current session
+
+/* ---------------- intro ---------------- */
+function intro() {
+  S = null;
+  const n = load().length + 1;
+  screen.innerHTML = `<div class="card">
+    <h2>Can people correctly identify security threats?</h2>
+    <p>You will see <b>8 security alerts</b>. Some are shown the way normal security tools show them (<b>technical</b>),
+    others the way SafeSight shows them (<b>human-centred</b>). For each alert, answer three quick questions:
+    what is happening, how serious it is, and what you should do. There are no trick questions — just answer what you think.</p>
+    <p class="muted">Takes about 5 minutes. Your answers are stored only in this browser.</p>
+    <label class="field">Participant ID <input type="text" id="pid" value="P${String(n).padStart(2, '0')}"></label>
+    <label class="field">Background (optional)
+      <select id="bg" style="max-width:320px;padding:9px;border-radius:8px;border:1px solid var(--line);font:inherit">
+        <option value="non-technical">Non-technical</option><option value="some-IT">Some IT knowledge</option><option value="IT/security">IT / security professional</option>
+      </select></label>
+    <div class="nav"><span class="muted">Counterbalancing group: <b>${n % 2 ? 'A' : 'B'}</b></span><button class="btn btn-primary" id="start">Start session →</button></div>
+  </div>`;
+  document.getElementById('start').onclick = () => {
+    const group = n % 2 ? 'A' : 'B';
+    const order = shuffle(SCEN.map((_, i) => i));
+    S = { pid: document.getElementById('pid').value.trim() || 'P' + n, bg: document.getElementById('bg').value, group, lang: SS.lang,
+      date: new Date().toISOString(), order, i: 0, trials: [], answers: {} };
+    trial();
+  };
+}
+
+/* ---------------- one trial ---------------- */
+function formatOf(idx) { const even = idx % 2 === 0; return (S.group === 'A') === even ? 'technical' : 'human'; }
+function techView(ev) {
+  const t = ev.tech;
+  return `<div class="tech-box"><table>
+    <tr><td>timestamp</td><td>${new Date(ev.ts).toISOString().replace('T', ' ').slice(0, 19)}</td></tr>
+    <tr><td>sensor</td><td>${esc(t.sensor)}</td></tr><tr><td>sid</td><td>${t.sid || '-'}</td></tr>
+    <tr><td>signature</td><td>${esc(t.signature)}</td></tr>
+    <tr><td>src → dst</td><td>${esc(t.src)}${t.sport ? ':' + t.sport : ''} → ${esc(t.dst)}${t.dport ? ':' + t.dport : ''} (${t.proto})</td></tr>
+    <tr><td>priority</td><td>P${t.prio}</td></tr>${t.cve ? `<tr><td>cve / cvss</td><td>${t.cve} / ${t.cvss}</td></tr>` : ''}
+  </table><pre>${esc(t.raw)}</pre></div>`;
+}
+function trial() {
+  const idx = S.order[S.i], ev = SCEN[idx], fmt = formatOf(idx);
+  if (!S.answers[S.i]) {
+    const others = shuffle(Object.keys(THREAT).filter((k) => k !== ev.type)).slice(0, 3);
+    const otherAct = shuffle(Object.keys(ACTION).filter((k) => k !== ev.type)).slice(0, 2);
+    S.answers[S.i] = { start: performance.now(), threatOpts: shuffle([ev.type].concat(others)),
+      actOpts: shuffle([ev.type, 'ignore'].concat(otherAct)), sel: {} };
+  }
+  const A = S.answers[S.i];
+  const radio = (name, val, label) => `<label class="opt"><input type="radio" name="${name}" value="${val}"${A.sel[name] === val ? ' checked' : ''}> ${esc(label)}</label>`;
+  screen.innerHTML = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>Alert ${S.i + 1} of ${SCEN.length}</b>
+      <span class="fmt">${fmt === 'technical' ? 'Technical format' : 'Human-centred format'}</span></div>
+    <div class="progress"><span style="width:${(S.i / SCEN.length) * 100}%"></span></div>
+    <div id="view" dir="${fmt === 'human' ? SS.langMeta().dir : 'ltr'}">${fmt === 'technical' ? techView(ev) : SS.ui.alertCard(ev, { expanded: true, noActions: true, preview: true })}</div>
+    <div class="qs">
+      <fieldset><legend>1. What is happening?</legend><div class="opts">${A.threatOpts.map((k) => radio('threat', k, THREAT[k])).join('')}</div></fieldset>
+      <fieldset><legend>2. How serious is it?</legend><div class="opts row">${SEVS.map((s) => radio('sev', s, SEV_LABEL[s])).join('')}</div></fieldset>
+      <fieldset><legend>3. What should you do?</legend><div class="opts">${A.actOpts.map((k) => radio('act', k, k === 'ignore' ? IGNORE : ACTION[k])).join('')}</div></fieldset>
+      <fieldset><legend>4. How confident are you in your answers? (1 = not at all, 5 = very)</legend><div class="opts row">${[1, 2, 3, 4, 5].map((c) => radio('conf', String(c), String(c))).join('')}</div></fieldset>
+    </div>
+    <div class="nav"><span class="muted" id="msg"></span><button class="btn btn-primary" id="next">${S.i === SCEN.length - 1 ? 'Finish' : 'Next alert →'}</button></div>
+  </div>`;
+  screen.querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', () => { A.sel[r.name] = r.value; }));
+  document.getElementById('next').onclick = () => {
+    if (!A.sel.threat || !A.sel.sev || !A.sel.act || !A.sel.conf) { document.getElementById('msg').textContent = 'Please answer all four questions.'; return; }
+    S.trials.push({ scenario: ev.type, format: fmt, threat: +(A.sel.threat === ev.type), sev: +(A.sel.sev === SS.meta(ev).sev),
+      action: +(A.sel.act === ev.type), secs: +((performance.now() - A.start) / 1000).toFixed(1), conf: +A.sel.conf });
+    S.i++;
+    S.i < SCEN.length ? trial() : finish();
+    window.scrollTo(0, 0);
+  };
+}
+
+/* ---------------- end of session ---------------- */
+function finish() {
+  screen.innerHTML = `<div class="card"><h2>Last question</h2>
+    <fieldset style="border:0;padding:0"><legend style="font-weight:700;margin-bottom:8px">Which format was easier to understand?</legend>
+    <div class="opts">${['Human-centred', 'Technical', 'No difference'].map((o) => `<label class="opt"><input type="radio" name="pref" value="${o}"> ${o}</label>`).join('')}</div></fieldset>
+    <label class="field">Any comments? (optional)<input type="text" id="cmt" style="max-width:100%"></label>
+    <div class="nav"><span class="muted" id="msg"></span><button class="btn btn-primary" id="save">Save & see results</button></div></div>`;
+  document.getElementById('save').onclick = () => {
+    const p = screen.querySelector('input[name=pref]:checked');
+    if (!p) { document.getElementById('msg').textContent = 'Please choose one.'; return; }
+    const rec = { pid: S.pid, bg: S.bg, group: S.group, lang: S.lang, date: S.date, prefer: p.value, comment: document.getElementById('cmt').value, trials: S.trials };
+    const all = load(); all.push(rec); save(all); S = null; results(rec);
+  };
+}
+
+/* ---------------- statistics helpers ---------------- */
+const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+function betacf(a, b, x) { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for (let m = 1; m <= 200; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-7) break; } return h; }
+function lgamma(z) { const g = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let x = z, y = z, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015; for (const c of g) s += c / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function ibeta(x, a, b) { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+function pairedT(xs, ys) { // returns {t, df, p}
+  const d = xs.map((x, i) => ys[i] - x), n = d.length; if (n < 2) return null;
+  const m = mean(d), sd = Math.sqrt(d.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1));
+  if (sd === 0) return { t: m === 0 ? 0 : Infinity, df: n - 1, p: m === 0 ? 1 : 0, m };
+  const t = m / (sd / Math.sqrt(n)), df = n - 1; return { t, df, p: ibeta(df / (df + t * t), df / 2, 0.5), m };
+}
+
+/* ---------------- results ---------------- */
+function summarise(trials, fmt) {
+  const t = trials.filter((x) => x.format === fmt);
+  return { threat: mean(t.map((x) => x.threat)) * 100, sev: mean(t.map((x) => x.sev)) * 100, action: mean(t.map((x) => x.action)) * 100,
+    overall: mean(t.map((x) => (x.threat + x.sev + x.action) / 3)) * 100, secs: mean(t.map((x) => x.secs)), conf: mean(t.map((x) => x.conf)), n: t.length };
+}
+function results(justSaved) {
+  const all = load();
+  if (!all.length) {
+    screen.innerHTML = `<div class="card"><h2>No results yet</h2><p>Run a session with at least one participant first. Tip: run 2 sessions yourself to see how the results page works, then clear them before the real study.</p>
+      <div class="btns"><button class="btn btn-primary" onclick="intro()">Run a session</button></div></div>`; return;
+  }
+  const trials = all.flatMap((r) => r.trials);
+  const T = summarise(trials, 'technical'), H = summarise(trials, 'human');
+  const per = all.map((r) => ({ r, t: summarise(r.trials, 'technical'), h: summarise(r.trials, 'human') }));
+  const test = pairedT(per.map((x) => x.t.overall), per.map((x) => x.h.overall));
+  const prefs = { 'Human-centred': 0, Technical: 0, 'No difference': 0 }; all.forEach((r) => prefs[r.prefer]++);
+  const bar = (label, v, max, color, fmtv) => `<div class="cmp-bar"><span>${label}</span><span class="track"><span class="fill" style="width:${max ? (v / max) * 100 : 0}%;background:${color}"></span></span><b>${fmtv(v)}</b></div>`;
+  const row = (title, k, max, fmtv) => `<div class="cmp-row"><h3>${title}</h3>${bar('Technical', T[k], max, 'var(--tech)', fmtv)}${bar('Human-centred', H[k], max, 'var(--human)', fmtv)}</div>`;
+  const pct = (v) => v.toFixed(0) + '%', sec = (v) => v.toFixed(1) + ' s', c5 = (v) => v.toFixed(1) + ' / 5';
+  let verdict = 'Need at least 2 participants for a statistical test.';
+  if (test) verdict = `Paired t-test on overall accuracy (human − technical): mean difference = ${(test.m).toFixed(1)} percentage points,
+    t(${test.df}) = ${isFinite(test.t) ? test.t.toFixed(2) : '∞'}, p = ${test.p < 0.001 ? '< 0.001' : test.p.toFixed(3)}.
+    ${test.p < 0.05 ? '<b>The difference is statistically significant (p &lt; 0.05).</b>' : 'Not statistically significant yet — more participants may be needed.'}`;
+
+  screen.innerHTML = `
+  ${justSaved ? `<div class="card" style="background:#eef3fc;border-color:#cfdcf5"><b>Saved session ${esc(justSaved.pid)}.</b> Thank you!
+     This participant scored ${summarise(justSaved.trials, 'technical').overall.toFixed(0)}% with technical alerts and ${summarise(justSaved.trials, 'human').overall.toFixed(0)}% with human-centred alerts.</div>` : ''}
+  <div class="card"><h2>Technical vs human-centred: results</h2>
+    <div class="stats">
+      <div><b>${all.length}</b><span>participants</span></div><div><b>${trials.length}</b><span>alerts answered</span></div>
+      <div><b>${pct(H.overall - T.overall)}</b><span>accuracy gain (points)</span></div>
+      <div><b>${prefs['Human-centred']}/${all.length}</b><span>preferred human-centred</span></div>
+    </div>
+    <div class="verdict">${verdict}</div>
+  </div>
+  <div class="card"><h2>Accuracy by question</h2>
+    <div class="legend"><span><i style="background:var(--tech)"></i>Technical format</span><span><i style="background:var(--human)"></i>Human-centred format</span></div>
+    <div class="cmp">${row('Overall accuracy', 'overall', 100, pct)}${row('Q1 · Identified the threat correctly', 'threat', 100, pct)}
+      ${row('Q2 · Judged the severity correctly', 'sev', 100, pct)}${row('Q3 · Chose the right action', 'action', 100, pct)}</div>
+  </div>
+  <div class="card"><h2>Speed and confidence</h2>
+    <div class="cmp">${row('Average time per alert (lower is better)', 'secs', Math.max(T.secs, H.secs), sec)}${row('Average confidence', 'conf', 5, c5)}</div>
+  </div>
+  <div class="card"><h2>Participants</h2><div class="scroll"><table class="res">
+    <thead><tr><th>ID</th><th>Group</th><th>Background</th><th>Lang</th><th>Technical acc.</th><th>Human acc.</th><th>Tech time</th><th>Human time</th><th>Preferred</th></tr></thead>
+    <tbody>${per.map(({ r, t, h }) => `<tr><td>${esc(r.pid)}</td><td>${r.group}</td><td>${esc(r.bg)}</td><td>${r.lang}</td><td>${pct(t.overall)}</td><td>${pct(h.overall)}</td><td>${sec(t.secs)}</td><td>${sec(h.secs)}</td><td>${esc(r.prefer)}</td></tr>`).join('')}</tbody>
+  </table></div>
+    <div class="btns"><button class="btn btn-primary" id="csv1">Download participants (CSV)</button><button class="btn" id="csv2">Download all answers (CSV)</button>
+      <button class="btn" onclick="intro()">Run another session</button><button class="btn" id="clr" style="margin-inline-start:auto">Delete all results</button></div>
+    <p class="muted" style="font-size:13px">CSV files open in Excel / SPSS for your report.</p>
+  </div>`;
+
+  document.getElementById('csv1').onclick = () => download('participants.csv', [['participant', 'group', 'background', 'language', 'date', 'tech_accuracy_pct', 'human_accuracy_pct', 'tech_avg_secs', 'human_avg_secs', 'tech_confidence', 'human_confidence', 'preferred', 'comment']]
+    .concat(per.map(({ r, t, h }) => [r.pid, r.group, r.bg, r.lang, r.date, t.overall.toFixed(1), h.overall.toFixed(1), t.secs.toFixed(1), h.secs.toFixed(1), t.conf.toFixed(2), h.conf.toFixed(2), r.prefer, r.comment || ''])));
+  document.getElementById('csv2').onclick = () => download('answers.csv', [['participant', 'group', 'scenario', 'format', 'threat_correct', 'severity_correct', 'action_correct', 'seconds', 'confidence']]
+    .concat(all.flatMap((r) => r.trials.map((x) => [r.pid, r.group, x.scenario, x.format, x.threat, x.sev, x.action, x.secs, x.conf]))));
+  document.getElementById('clr').onclick = () => { if (confirm('Delete ALL study results from this browser? Download the CSV first if you need it.')) { save([]); results(); } };
+}
+function download(name, rows) {
+  const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = name; a.click();
+}
+
+document.getElementById('tabRun').onclick = () => intro();
+document.getElementById('tabRes').onclick = () => results();
+SS.on(() => { if (S && S.i < SCEN.length && document.getElementById('view')) trial(); }); // re-draw alert when language changes
+intro();
+</script>
+</body>
+</html>

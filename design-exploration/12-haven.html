@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSight · Haven</title>
+<script>(function () { if (!localStorage.getItem('ss_session') && !sessionStorage.getItem('ss_session')) location.replace('../login.html?next=' + encodeURIComponent(location.pathname.split('/').pop())); })();</script>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/pro.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+<style>
+  /* Design 12 — HAVEN: warm, roomy and calm. A sidebar app that feels like a well-made productivity tool. */
+  :root {
+    --bg: #f7f6f3; --surface: #ffffff; --surface-2: #f3f1ec; --line: #e7e3db;
+    --ink: #1e2420; --ink-2: #48514b; --muted: #77807a; --accent: #1f7a5a; --accent-ink: #fff;
+    --radius: 14px; --radius-sm: 10px; --map-dot: #d9d4c9;
+  }
+  body { font-size: 15.5px; }
+  .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 20px 14px; background: #fbfaf7; border-inline-end: 1px solid var(--line); }
+  html[data-theme="dark"] .sidebar { background: var(--surface); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; padding: 4px 10px 20px; }
+  .brand i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #e3efe9; color: var(--accent); }
+  html[data-theme="dark"] .brand i { background: var(--surface-2); }
+  .navi { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
+  .navi:hover { background: var(--surface-2); color: var(--ink); }
+  .navi.is-active { background: #e6f1ec; color: #155c43; }
+  html[data-theme="dark"] .navi.is-active { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--ink); }
+  .navi .ico { width: 18px; height: 18px; }
+  .side-label { font-size: 12px; font-weight: 600; color: var(--muted); padding: 18px 12px 6px; }
+  .side-tools { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
+  .side-tools .btn { width: 100%; justify-content: flex-start; font-size: 13px; }
+  .side-bottom { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; }
+  .side-bottom .user-btn { width: 100%; }
+  .side-bottom .menu { top: auto; bottom: calc(100% + 6px); inset-inline-start: 0; inset-inline-end: auto; }
+  .mainbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 12px 32px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); }
+  .mainbar .r { margin-inline-start: auto; display: flex; gap: 8px; align-items: center; }
+  .mainbar .bell-btn { border: 0; background: none; }
+  #view { max-width: 1240px; padding: 8px 32px 90px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 28px; align-items: center; padding: 26px 28px; }
+  .hero .status-head { font-size: 28px; font-weight: 650; letter-spacing: -.01em; }
+  .hero .status-sub { color: var(--ink-2); margin: 6px 0 18px; }
+  .ring { max-width: 180px; } .ring-num { font-size: 42px; }
+  .sec-h { font-size: 15px; font-weight: 650; margin: 26px 0 12px; }
+  .mod { box-shadow: var(--shadow-sm); }
+  .grid-2 { margin-top: 16px; }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .stack > .card + .card { margin-top: 0; }
+  .next-card { margin-top: 16px; border-inline-start: 4px solid var(--accent); }
+  @media (max-width: 960px) { .shell { grid-template-columns: 1fr; } .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; } .side-label, .side-tools { display: none; }
+    .side-bottom { margin: 0; border: 0; padding: 0; } .hero { grid-template-columns: 1fr; } #view, .mainbar { padding-inline: 16px; } }
+</style>
+</head>
+<body data-design="haven">
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><i data-icon="shield"></i>SafeSight</div>
+    <a class="navi" href="#/overview" data-nav="overview" data-icon="home"><span data-i18n="nav_overview"></span></a>
+    <a class="navi" href="#/alerts" data-nav="alerts" data-icon="high"><span data-i18n="nav_alerts"></span><span class="nav-count" data-w="opencount"></span></a>
+    <a class="navi" href="#/devices" data-nav="devices" data-icon="pc"><span data-i18n="nav_devices"></span></a>
+    <a class="navi" href="#/reports" data-nav="reports" data-icon="chart"><span data-i18n="nav_reports"></span></a>
+    <a class="navi" href="#/settings" data-nav="settings" data-icon="gear"><span data-i18n="nav_settings"></span></a>
+    <p class="side-label">Demo</p>
+    <div class="side-tools"><div data-w="live"></div><div data-w="simulate"></div><div data-w="reset"></div></div>
+    <div class="side-bottom"><div data-w="user"></div></div>
+  </aside>
+  <div>
+    <header class="mainbar"><div data-w="searchbtn"></div><div class="r"><div data-w="themebtn"></div><div data-w="bell"></div><div data-w="lang"></div></div></header>
+    <main id="view"></main>
+  </div>
+</div>
+
+<template id="tpl-overview">
+  <div class="page-head"><div><h1 data-w="greeting"></h1><p class="page-sub"><span data-w="date"></span> · <span data-w="updated"></span></p></div></div>
+  <section class="card hero"><div><div data-w="status"></div><div data-w="threatbar"></div></div><div data-w="ring"></div></section>
+  <div class="card next-card"><div data-w="nextstep"></div></div>
+  <h2 class="sec-h" data-i18n="tagline"></h2>
+  <div data-w="modules"></div>
+  <div class="grid-2">
+    <div class="card"><div class="card-title" data-icon="high"><span data-i18n="recent"></span><a class="r" href="#/alerts" data-i18n="viewAll"></a></div><div data-w="recent" data-limit="6"></div></div>
+    <div class="stack">
+      <div class="card"><div class="card-title" data-icon="medium"><span data-i18n="ch_severity"></span></div><div data-w="donut"></div></div>
+      <div class="card"><div data-w="tips"></div></div>
+    </div>
+    <div class="card"><div class="card-title" data-icon="chart"><span data-i18n="ch_hourly"></span></div><div data-w="hourly" data-height="180"></div></div>
+    <div class="card"><div class="card-title" data-icon="network"><span data-i18n="ch_network"></span><a class="r" href="#/devices" data-i18n="viewAll"></a></div><div data-w="network"></div></div>
+  </div>
+</template>
+<div data-w="dnav" data-base="../"></div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/i18n-extra.js"></script>
+<script src="../assets/js/i18n-app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/pro.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>document.querySelectorAll('.sidebar [data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', SS.ui.ico(el.dataset.icon)));</script>
+</body>
+</html>

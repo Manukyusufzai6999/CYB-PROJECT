@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSight · Clarity</title>
+<script>(function () { if (!localStorage.getItem('ss_session') && !sessionStorage.getItem('ss_session')) location.replace('../login.html?next=' + encodeURIComponent(location.pathname.split('/').pop())); })();</script>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/pro.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+<style>
+  /* Design 13 — CLARITY: one thing at a time. Big readable text, generous space, works like a phone app on mobile. */
+  :root {
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #f4f4f5; --line: #e4e4e7;
+    --ink: #18181b; --ink-2: #3f3f46; --muted: #71717a; --accent: #c2410c; --accent-ink: #fff;
+    --radius: 16px; --radius-sm: 12px; --map-dot: #d4d4d8;
+  }
+  body { font-size: 16px; }
+  .top { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 14px 28px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; }
+  .brand i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--accent); color: var(--accent); }
+  .pillnav { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+  .pillnav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 999px; text-decoration: none; color: var(--ink-2); font-size: 14.5px; font-weight: 500; transition: background .15s; }
+  .pillnav a:hover { color: var(--ink); }
+  .pillnav a.is-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .pillnav .nav-count { margin-inline-start: 2px; }
+  .top-r { justify-self: end; display: flex; align-items: center; gap: 8px; }
+  .top-r .search-trigger { min-width: 0; } .top-r .search-trigger span { display: none; }
+  .top-r .lang { border: 0; background: var(--surface-2); }
+  #view { max-width: 1040px; margin: 0 auto; padding: 32px 24px 110px; }
+  .hello { font-size: 15px; color: var(--muted); margin: 0 0 6px; }
+  .hero { padding: 30px 32px; border-radius: 24px; border: 1px solid var(--line); background: var(--surface); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: center; }
+  .signal { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; position: relative; background: color-mix(in srgb, var(--tone) 14%, var(--surface)); color: var(--tone); }
+  .signal::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--tone); opacity: .35; animation: mpulse 2.6s ease-out infinite; }
+  .signal .ico { width: 42px; height: 42px; }
+  body { --tone: var(--good); }
+  body[data-level="caution"] { --tone: var(--warn); } body[data-level="atRisk"] { --tone: var(--serious); } body[data-level="danger"] { --tone: var(--crit); }
+  .hero .status-head { font-size: 32px; font-weight: 700; letter-spacing: -.015em; }
+  .hero .status-sub { font-size: 17px; color: var(--ink-2); margin: 6px 0 0; }
+  .next-wrap { margin-top: 16px; padding: 22px 24px; border-radius: 20px; background: var(--surface-2); }
+  .next-txt b { font-size: 19px; }
+  .kpi3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+  .kpi3 > div { padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); }
+  .kpi3 .kpi-num { font-size: 38px; font-weight: 700; font-family: var(--font); }
+  .kpi3 .kpi-lbl { font-size: 14.5px; }
+  .sec-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 19px; font-weight: 700; margin: 34px 0 12px; }
+  .sec-h a { font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; }
+  .tbl-recent td { padding: 14px 10px; } .tbl-recent .c-title b { font-size: 15.5px; }
+  .card { box-shadow: none; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 34px; }
+  .bottomnav { display: none; }
+  @media (max-width: 860px) {
+    .top { grid-template-columns: 1fr auto; } .pillnav { display: none; }
+    .bottomnav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: var(--surface); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+    .bottomnav a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .bottomnav a.is-active { color: var(--accent); }
+    .bottomnav .ico { width: 22px; height: 22px; }
+    .hero { grid-template-columns: 1fr; text-align: center; justify-items: center; } .kpi3 { grid-template-columns: 1fr; } .dnav { bottom: 76px; }
+  }
+</style>
+</head>
+<body data-design="clarity">
+<header class="top">
+  <div class="brand"><i data-icon="shield"></i>SafeSight</div>
+  <nav class="pillnav" aria-label="Main">
+    <a href="#/overview" data-nav="overview"><span data-i18n="nav_overview"></span></a>
+    <a href="#/alerts" data-nav="alerts"><span data-i18n="nav_alerts"></span><span class="nav-count" data-w="opencount"></span></a>
+    <a href="#/devices" data-nav="devices"><span data-i18n="nav_devices"></span></a>
+    <a href="#/reports" data-nav="reports"><span data-i18n="nav_reports"></span></a>
+    <a href="#/settings" data-nav="settings"><span data-i18n="nav_settings"></span></a>
+  </nav>
+  <div class="top-r"><div data-w="searchbtn"></div><div data-w="lang"></div><div data-w="user"></div></div>
+</header>
+
+<main id="view"></main>
+
+<nav class="bottomnav" aria-label="Main">
+  <a href="#/overview" data-nav="overview" data-icon="home"><span data-i18n="nav_overview"></span></a>
+  <a href="#/alerts" data-nav="alerts" data-icon="high"><span data-i18n="nav_alerts"></span></a>
+  <a href="#/devices" data-nav="devices" data-icon="pc"><span data-i18n="nav_devices"></span></a>
+  <a href="#/reports" data-nav="reports" data-icon="chart"><span data-i18n="nav_reports"></span></a>
+  <a href="#/settings" data-nav="settings" data-icon="gear"><span data-i18n="nav_settings"></span></a>
+</nav>
+
+<template id="tpl-overview">
+  <p class="hello" data-w="greeting"></p>
+  <section class="hero"><div class="signal" data-icon="shield"></div><div data-w="status"></div></section>
+  <div class="next-wrap"><div data-w="nextstep"></div></div>
+  <div class="kpi3"><div data-w="kpi" data-k="open"></div><div data-w="kpi" data-k="urgent"></div><div data-w="kpi" data-k="resolved"></div></div>
+  <h2 class="sec-h"><span data-i18n="recent"></span><a href="#/alerts" data-i18n="viewAll"></a></h2>
+  <div class="table-card"><div data-w="recent" data-limit="5"></div></div>
+  <div class="grid-2" style="margin-top:16px">
+    <div class="card"><div data-w="tips"></div></div>
+    <div class="card"><div data-w="scan"></div></div>
+  </div>
+  <div class="tools"><div data-w="live"></div><div data-w="simulate"></div><div data-w="reset"></div></div>
+</template>
+<div data-w="dnav" data-base="../"></div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/i18n-extra.js"></script>
+<script src="../assets/js/i18n-app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/pro.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>document.querySelectorAll('.top [data-icon], .bottomnav [data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', SS.ui.ico(el.dataset.icon)));</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSight · Daybook</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<style>
+  /* Design 4 — DAYBOOK: an editorial "daily security report". Paper, ink, rules, one red accent. */
+  :root {
+    --bg: #f3efe6; --surface: #f3efe6; --surface-2: #e9e3d6; --line: #d4ccbb;
+    --ink: #1a1916; --ink-2: #3b3934; --muted: #6e695f;
+    --accent: #a3261d; --accent-ink: #fff; --radius: 0px; --radius-sm: 2px;
+    --font: "Segoe UI", system-ui, sans-serif; --font-head: Georgia, Cambria, "Times New Roman", serif;
+  }
+  .paper { max-width: 1280px; margin: 0 auto; padding: 26px 32px 90px; }
+  .mast { text-align: center; border-bottom: 3px double var(--ink); padding-bottom: 14px; }
+  .mast-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted);
+    border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .mast h1 { font-size: 58px; font-weight: 700; letter-spacing: -.01em; }
+  .mast .tag { font-family: Georgia, serif; font-style: italic; color: var(--ink-2); margin-top: 4px; font-size: 17px; }
+  .lang { background: transparent; border-color: var(--ink); border-radius: 0; }
+  .btn { border-radius: 0; background: transparent; border-color: var(--ink); }
+  .btn-primary, .btn-resolve { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .chip { border-radius: 0; background: transparent; border-color: var(--line); }
+  .chip.is-active { background: var(--ink); color: var(--bg); }
+
+  .cols { display: grid; grid-template-columns: 260px minmax(0, 1fr) 290px; gap: 0; margin-top: 22px; }
+  .cols > * { padding: 0 24px; min-width: 0; }
+  .cols > *:first-child { padding-inline-start: 0; }
+  .cols > *:last-child { padding-inline-end: 0; }
+  .cols > * + * { border-inline-start: 1px solid var(--line); }
+  .kicker { font-family: var(--font); font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+    border-top: 2px solid var(--ink); padding-top: 8px; margin: 0 0 12px; }
+  .block + .block { margin-top: 28px; }
+  .lead .status-head { font-size: 44px; font-weight: 700; line-height: 1.08; letter-spacing: -.01em; }
+  .lead .status-sub { font-family: Georgia, serif; font-size: 19px; color: var(--ink-2); margin: 12px 0 0; font-style: italic; }
+  .lead { padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .gauge-num { font-family: Georgia, serif; }
+  .g-track { stroke: var(--surface-2); }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+  .kpi-num { font-family: Georgia, serif; font-size: 34px; font-weight: 400; }
+  .alert { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 18px 0 16px; border-inline-start: 0; }
+  .alert:first-child { border-top: 0; padding-top: 4px; }
+  .alert::before { content: ""; position: absolute; inset-inline-start: -24px; top: 22px; width: 5px; height: 26px; background: var(--sev); }
+  .alert:first-child::before { top: 8px; }
+  .alert.is-resolved::before { background: var(--line); }
+  .alert-title { font-size: 26px; font-weight: 700; margin-top: 8px; }
+  .alert:not(:first-child) .alert-title { font-size: 21px; }
+  .q h4 { color: var(--ink); font-size: 11.5px; letter-spacing: .12em; }
+  .q p { font-family: Georgia, serif; font-size: 16.5px; color: var(--ink); }
+  .sev-badge { border-radius: 0; background: transparent; padding: 0; }
+  .alert-list { gap: 0; }
+  .action-item { background: transparent; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 0; }
+  .action-item:hover { background: var(--surface-2); }
+  .action-step { border-radius: 0; background: var(--accent); }
+  .tl-dot { box-shadow: 0 0 0 3px var(--bg); }
+  .tl-body strong { font-family: Georgia, serif; font-size: 15px; font-weight: 600; }
+  .bar-track, .bar-fill { border-radius: 0; }
+  .c-bar { fill: var(--ink); }
+  .an-input { background: #fbf9f4; border-radius: 0; }
+  .bottom { margin-top: 34px; border-top: 3px double var(--ink); padding-top: 18px; display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
+  .bottom h2 { font-size: 30px; }
+  .bottom p.small { color: var(--muted); font-size: 13px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } .cols > * { padding: 0 !important; border: 0 !important; margin-bottom: 24px; } .bottom { grid-template-columns: 1fr; } .alert::before { display: none; } }
+</style>
+</head>
+<body data-design="daybook">
+<div class="paper">
+  <header class="mast">
+    <div class="mast-top"><span data-w="date"></span><span data-i18n="footer"></span><div data-w="lang"></div></div>
+    <h1>The SafeSight Daybook</h1>
+    <div class="tag" data-i18n="tagline"></div>
+  </header>
+
+  <div class="cols">
+    <aside>
+      <div class="block"><p class="kicker" data-i18n="riskScore"></p><div data-w="gauge"></div></div>
+      <div class="block"><p class="kicker" data-i18n="overview"></p><div data-w="kpis"></div></div>
+      <div class="block"><p class="kicker" data-i18n="ch_severity"></p><div data-w="severity"></div></div>
+      <div class="block"><p class="kicker" data-i18n="ch_category"></p><div data-w="categories"></div></div>
+    </aside>
+
+    <main>
+      <div class="lead"><p class="kicker" data-i18n="alerts"></p><div data-w="status"></div></div>
+      <div data-w="filters" style="margin-bottom:18px"></div>
+      <div data-w="alerts" data-expand="first"></div>
+    </main>
+
+    <aside>
+      <div class="block"><p class="kicker" data-i18n="topActions"></p><div data-w="actions"></div></div>
+      <div class="block"><p class="kicker" data-i18n="ch_hourly"></p><div data-w="hourly" data-height="140"></div></div>
+      <div class="block"><p class="kicker" data-i18n="timeline"></p><div data-w="timeline" data-limit="10"></div></div>
+    </aside>
+  </div>
+
+  <section class="bottom">
+    <div>
+      <p class="kicker" data-i18n="an_title"></p>
+      <h2 data-i18n="an_title"></h2>
+      <div class="tools"><div data-w="live"></div><div data-w="simulate"></div><div data-w="reset"></div></div>
+    </div>
+    <div data-w="analyzer"></div>
+  </section>
+</div>
+<div data-w="dnav" data-base="../"></div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/ui.js"></script>
+</body>
+</html>

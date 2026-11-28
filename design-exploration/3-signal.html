@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSight · Signal</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<style>
+  /* Design 3 — SIGNAL: as simple as a traffic light. Big text, one column, few choices. */
+  :root {
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #f3f4f6; --line: #e3e5e8;
+    --ink: #111418; --ink-2: #374049; --muted: #66707b;
+    --accent: #0b5cad; --accent-ink: #fff; --radius: 18px;
+  }
+  body { font-size: 18px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 22px 22px 90px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; }
+  .brand .ico { width: 28px; height: 28px; color: var(--accent); }
+  .lang { font-size: 17px; padding-block: 6px; border-width: 2px; }
+  .lang select { font-size: 17px; }
+
+  .hero { --tone: var(--good); --tint: #eaf7ea; display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;
+    background: var(--tint); border-radius: 28px; padding: 32px 34px; }
+  body[data-level="caution"] .hero { --tone: var(--warn); --tint: #fff6e0; }
+  body[data-level="atRisk"]  .hero { --tone: var(--serious); --tint: #fdeee7; }
+  body[data-level="danger"]  .hero { --tone: var(--crit); --tint: #fbe7e7; }
+  .light { display: flex; flex-direction: column; gap: 12px; background: #1c1f24; padding: 14px; border-radius: 40px; }
+  .light span { width: 56px; height: 56px; border-radius: 50%; background: #3a3f47; opacity: .5; transition: all .4s; }
+  body[data-level="danger"] .light .r, body[data-level="atRisk"] .light .r { background: var(--crit); opacity: 1; box-shadow: 0 0 24px var(--crit); }
+  body[data-level="caution"] .light .y { background: var(--warn); opacity: 1; box-shadow: 0 0 24px var(--warn); }
+  body[data-level="safe"] .light .g { background: var(--good); opacity: 1; box-shadow: 0 0 24px var(--good); }
+  .hero .status-head { font-size: 40px; font-weight: 750; letter-spacing: -.01em; }
+  .hero .status-sub { font-size: 20px; color: var(--ink-2); margin: 10px 0 18px; }
+  .score-line { display: inline-flex; align-items: baseline; gap: 10px; background: #fff; border-radius: 999px; padding: 8px 18px; font-size: 16px; color: var(--ink-2); }
+  .score-line b { font-size: 26px; color: var(--ink); }
+
+  h2.big { font-size: 26px; font-weight: 700; margin: 42px 0 16px; display: flex; align-items: center; gap: 10px; }
+  .actions { gap: 12px; }
+  .action-item { padding: 18px 20px; border-radius: 16px; background: var(--surface-2); border-inline-start: 6px solid var(--sev); }
+  .action-step { width: 36px; height: 36px; font-size: 17px; }
+  .action-text strong { font-size: 19px; }
+  .action-text small { font-size: 15px; }
+
+  .chip { font-size: 16px; padding: 9px 16px; border-width: 2px; }
+  .alert { padding: 22px 24px; border-width: 2px; border-inline-start-width: 8px; border-radius: 18px; }
+  .alert-head { font-size: 15px; }
+  .alert-title { font-size: 23px; }
+  .q h4 { font-size: 14px; color: var(--accent); }
+  .q p, .q-do li { font-size: 18px; }
+  .alert-actions .btn { font-size: 16px; padding: 9px 16px; }
+  .tl-body strong { font-size: 17px; } .tl time { font-size: 15px; }
+  .tl li { grid-template-columns: 56px 18px 1fr; padding: 9px 0; } .tl li::before { inset-inline-start: 74px; }
+  .panel { border: 2px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 42px; padding-top: 22px; border-top: 2px solid var(--line); }
+  .tools .btn { font-size: 15px; padding: 10px 16px; }
+  .foot { color: var(--muted); font-size: 14px; margin-top: 18px; }
+  @media (max-width: 640px) { .hero { grid-template-columns: 1fr; } .light { flex-direction: row; justify-content: center; } .hero .status-head { font-size: 30px; } }
+</style>
+</head>
+<body data-design="signal">
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span data-icon="shield"></span>SafeSight</div>
+    <div data-w="lang"></div>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <div class="light" aria-hidden="true"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+    <div>
+      <div data-w="status"></div>
+      <span class="score-line"><span data-i18n="riskScore"></span> <b data-w="score"></b> <span data-i18n="outOf"></span></span>
+    </div>
+  </section>
+
+  <h2 class="big" data-i18n="topActions"></h2>
+  <div data-w="actions" data-limit="3"></div>
+
+  <h2 class="big" data-i18n="alerts"></h2>
+  <div data-w="filters" style="margin-bottom:16px"></div>
+  <div data-w="alerts" data-expand="first"></div>
+
+  <h2 class="big" data-i18n="recent"></h2>
+  <div class="panel"><div data-w="timeline" data-limit="8"></div></div>
+
+  <h2 class="big" data-i18n="an_title"></h2>
+  <div class="panel" id="translate"><div data-w="analyzer"></div></div>
+
+  <div class="tools"><div data-w="live"></div><div data-w="simulate"></div><div data-w="reset"></div></div>
+  <p class="foot" data-i18n="footer"></p>
+</div>
+<div data-w="dnav" data-base="../"></div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script>document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', SS.ui.ico(el.dataset.icon)));</script>
+</body>
+</html>

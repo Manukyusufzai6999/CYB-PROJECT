@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSight · Orbit</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/pro.css">
+<style>
+  /* Design 9 — ORBIT: your network is the centre of the screen. Click a device to see what is wrong with it. */
+  :root {
+    --bg: #0a1020; --surface: #111a2e; --surface-2: #1a2540; --line: #26345a;
+    --ink: #eef2fb; --ink-2: #c0c9dc; --muted: #8592ad; --accent: #f5a524; --accent-ink: #1d1300;
+    --radius: 18px; --radius-sm: 12px; --glow: .7; --map-dot: rgba(133,146,173,.35);
+    --font: Bahnschrift, "Segoe UI", sans-serif; --font-head: Bahnschrift, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1420px; margin: 0 auto; padding: 18px 24px 90px; }
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; }
+  .brand .orb { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--accent);
+    border: 2px solid var(--accent); box-shadow: 0 0 18px rgba(245,165,36,.4), inset 0 0 12px rgba(245,165,36,.25); }
+  .top-r { margin-inline-start: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .lang, .btn:not(.btn-primary):not(.btn-resolve), .bell-btn { background: var(--surface); }
+
+  .stage { position: relative; margin-top: 18px; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); padding: 26px 28px 20px;
+    background: radial-gradient(circle at 50% 44%, rgba(245,165,36,.10), transparent 38%), radial-gradient(ellipse at 50% 120%, rgba(59,130,246,.18), transparent 60%), #0c1428; }
+  .stage::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-radial-gradient(circle at 50% 44%, transparent 0 88px, rgba(133,146,173,.10) 88px 89px); }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(1px 1px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 82% 18%, #fff, transparent), radial-gradient(1px 1px at 66% 74%, #fff, transparent),
+      radial-gradient(1px 1px at 24% 80%, #fff, transparent), radial-gradient(1px 1px at 92% 60%, #fff, transparent), radial-gradient(1px 1px at 40% 10%, #fff, transparent); }
+  .stage-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 300px minmax(0, 1fr) 250px; gap: 20px; align-items: center; }
+  .stage .status-head { font-size: 30px; font-weight: 600; }
+  .stage .status-sub { color: var(--ink-2); margin: 10px 0 18px; }
+  .stage .eyebrow { color: var(--accent); font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; display: block; }
+  .stage .hint { color: var(--muted); font-size: 13px; margin-top: 16px; display: flex; gap: 6px; align-items: center; }
+  .stage-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; align-items: flex-start; }
+  .net .n-bg { fill: #0f1830; }
+  .n-ring { filter: drop-shadow(0 0 6px var(--nc)); }
+  .n-link { stroke: #2b3a63; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+  .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+  .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; min-width: 0; }
+  .ttl { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+  .ttl .ico { color: var(--accent); }
+  .devs { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .dev { background: var(--surface-2); }
+  .dev-ico { background: #0f1830; }
+  .spark-card { background: var(--surface); }
+  .sc-ico { background: rgba(245,165,36,.14); color: var(--accent); }
+  .alert { background: var(--surface-2); border-color: transparent; }
+  .alert.is-resolved { border-inline-start-color: var(--line); }
+  .sev-badge { background: color-mix(in srgb, var(--sev) 22%, var(--surface-2)); }
+  .q h4 { color: var(--accent); }
+  .chip { background: var(--surface-2); border-color: var(--line); }
+  .chip.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .action-item { background: var(--surface-2); }
+  .action-step { background: var(--accent); color: var(--accent-ink); }
+  .alerts-scroll { max-height: 700px; overflow: auto; padding-inline-end: 4px; }
+  .alerts-scroll::-webkit-scrollbar { width: 8px; } .alerts-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+  .scan-core { background: #0f1830; }
+  .foot { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 22px; }
+  @media (max-width: 1200px) { .stage-grid { grid-template-columns: 1fr; } .s4, .s5, .s7, .s8 { grid-column: span 12; } }
+</style>
+</head>
+<body data-design="orbit">
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="orb" data-icon="network"></span>SafeSight <span style="color:var(--muted);font-weight:400;font-size:14px" data-i18n="tagline"></span></div>
+    <div class="top-r"><span data-w="clock" style="color:var(--muted);font-variant-numeric:tabular-nums"></span><div data-w="report"></div><div data-w="bell"></div><div data-w="lang"></div></div>
+  </header>
+
+  <section class="stage">
+    <div class="stage-grid">
+      <div>
+        <span class="eyebrow" data-i18n="ch_network"></span>
+        <div data-w="status"></div>
+        <div data-w="threatbar"></div>
+        <div class="stage-btns"><div data-w="live"></div><div data-w="simulate"></div><div data-w="reset"></div></div>
+      </div>
+      <div data-w="network"></div>
+      <div><div data-w="ring"></div><p class="hint" data-icon="pc"><span data-i18n="ch_devices"></span> →</p></div>
+    </div>
+  </section>
+
+  <div style="margin-top:18px" data-w="sparks"></div>
+
+  <section class="grid">
+    <div class="card s12"><div class="ttl" data-icon="pc"><span data-i18n="ch_devices"></span></div><div data-w="devices"></div></div>
+
+    <div class="card s8" id="alerts"><div class="ttl" data-icon="high"><span data-i18n="alerts"></span></div>
+      <div data-w="filters" style="margin-bottom:14px"></div><div class="alerts-scroll"><div data-w="alerts" data-expand="first"></div></div></div>
+    <div class="s4 col">
+      <div class="card"><div class="ttl" data-icon="check"><span data-i18n="topActions"></span></div><div data-w="actions"></div></div>
+      <div class="card"><div class="ttl" data-icon="radar"><span data-i18n="scanBtn"></span></div><div data-w="scan"></div></div>
+      <div class="card"><div class="ttl" data-icon="medium"><span data-i18n="ch_severity"></span></div><div data-w="donut"></div></div>
+    </div>
+
+    <div class="card s7"><div class="ttl" data-icon="globe"><span data-i18n="ch_map"></span></div><div data-w="map" data-legend="side"></div></div>
+    <div class="card s5"><div class="ttl" data-icon="shield"><span data-i18n="ch_posture"></span></div><div data-w="posture"></div></div>
+
+    <div class="card s8"><div class="ttl" data-icon="clock"><span data-i18n="ch_heatmap"></span></div><div data-w="heatmap"></div></div>
+    <div class="card s4"><div data-w="tips"></div></div>
+
+    <div class="card s5"><div class="ttl" data-icon="reset"><span data-i18n="recent"></span></div><div data-w="timeline" data-limit="8"></div></div>
+    <div class="card s7"><div class="ttl" data-icon="wand"><span data-i18n="an_title"></span></div><div data-w="analyzer"></div></div>
+  </section>
+  <p class="foot" data-i18n="footer"></p>
+</div>
+<div data-w="dnav" data-base="../"></div>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/i18n-extra.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/pro.js"></script>
+<script>document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', SS.ui.ico(el.dataset.icon)));</script>
+</body>
+</html>
