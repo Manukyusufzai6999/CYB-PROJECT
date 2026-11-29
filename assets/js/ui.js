@@ -281,7 +281,7 @@
       const cur = document.body.dataset.design;
       el.innerHTML = `<nav class="dnav" aria-label="${esc(SS.t('designs'))}">
         <a href="${base}index.html" title="${esc(SS.t('designs'))}">${ico('home')}</a>
-        ${DESIGNS.map((d, i) => `<a href="${base}${d.file}" class="${d.id === cur ? 'is-cur' : ''}" title="${d.name}">${i + 1}</a>`).join('')}
+        <a href="${base}login.html?next=11-atlas.html" class="${cur === 'atlas' ? 'is-cur' : ''}" title="SafeSight">${ico('shield')}</a>
         <a href="${base}technical.html" class="${cur === 'technical' ? 'is-cur' : ''}" title="${esc(SS.t('techView'))}">${ico('code')}</a>
         <a href="${base}study.html" title="${esc(SS.t('study'))}">${ico('check')}</a>
       </nav>`;

@@ -24,7 +24,7 @@ That's it. There's no internet, server or installation involved. It works offlin
 
 | Page | What it is |
 |---|---|
-| `index.html` | Home page. Pick one of the 13 designs. |
+| `index.html` | Home page. Introduces SafeSight and opens **Atlas** (the presented design). |
 | `login.html` | **Sign-in page** for the app designs (demo account: `admin` / `safesight`) |
 | `designs/11-atlas.html` | **Design 11 · Atlas** ✅ recommended: light security console with tabs (the light version of Design 7) |
 | `design-exploration/12-haven.html` | **Design 12 · Haven** ✅: warm sidebar app, roomy and comfortable |
@@ -43,7 +43,8 @@ That's it. There's no internet, server or installation involved. It works offlin
 | `study.html` | **User study**: tests users and compares technical vs human-centred (exports CSV) |
 
 All designs share the **same data**. Only the look and layout differ.
-Use the small black bar at the bottom-left (⌂ 1 … 10 ‹› ✓) to jump between designs.
+**Atlas is the design that is presented.** The home page links only to Atlas. The other designs stay in the `design-exploration` folder as a record of the design process, and you can still open them directly.
+On the technical dashboard and the user study, the small black bar at the bottom-left (⌂ 🛡 ‹› ✓) jumps between Home, Atlas, the technical view and the study.
 
 ### Real web-app features in the App designs (11–13) ✅
 These designs are complete multi-page web applications:
@@ -107,7 +108,7 @@ These designs are complete multi-page web applications:
    The risk score turns red, and "What to do now" says to disconnect the laptop.
 6. Click **Mark as fixed** on alerts and watch the risk score drop.
 7. Scroll to **Translate a technical alert**. Click the **Sysmon** example, or paste any log line.
-8. Click through the other designs with the bottom bar (1–10) so your supervisor can choose a favourite.
+8. *(Optional)* Mention that Atlas was chosen after exploring 12 other visual directions (in the `design-exploration` folder).
 9. **Open the User study** (✓ button). Explain the method (section 4) and show the Results page.
 10. When you're done, click **Reset demo** to return to the starting data.
 
